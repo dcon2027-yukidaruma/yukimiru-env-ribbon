@@ -19,8 +19,8 @@ export function createRibbon(document, environment) {
       position: fixed;
       inset: 0 0 auto auto;
       display: block;
-      width: 106px;
-      height: 106px;
+      width: 220px;
+      height: 220px;
       overflow: hidden;
       z-index: 2147483647;
       pointer-events: none;
@@ -28,17 +28,18 @@ export function createRibbon(document, environment) {
     }
     span {
       position: absolute;
-      top: 25px;
-      right: -43px;
-      width: 166px;
-      height: 25px;
+      top: 48px;
+      right: -72px;
+      width: 300px;
+      padding: 9px 0;
       box-sizing: border-box;
       background: ${color};
       color: #fff;
-      font: 700 12px/25px system-ui, sans-serif;
+      font: 700 18px/1.4 system-ui, sans-serif;
       text-align: center;
-      letter-spacing: 0.08em;
-      box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+      letter-spacing: 0.12em;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 35%);
+      white-space: nowrap;
       transform: rotate(45deg);
     }
   `;
