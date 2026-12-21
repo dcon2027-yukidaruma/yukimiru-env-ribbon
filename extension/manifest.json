@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "ユキミル 環境リボン",
+  "version": "1.0.0",
+  "description": "ユキミルの本番環境・ローカル開発環境を画面上のリボンで識別します。",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://yukimiru.iy0306.com/*",
+        "*://localhost/*",
+        "*://127.0.0.1/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

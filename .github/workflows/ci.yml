@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build
+  test:
+    name: Test (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [unit, integration, e2e]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - if: matrix.suite == 'e2e'
+        run: npx playwright install --with-deps chromium
+      - run: npm run test:${{ matrix.suite }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: coverage-${{ matrix.suite }}
+          path: coverage/${{ matrix.suite }}/
+          if-no-files-found: warn
+  coverage:
+    name: Coverage report
+    if: always() && !cancelled()
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: coverage-*
+          path: reports
+      - name: Summarize coverage
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo '<!-- yukimiru-env-ribbon-coverage -->'
+            echo '## テストカバレッジ'
+            echo
+            echo '各指標の合格基準は 80% です。'
+            echo
+            echo '| テスト | Statements | Branches | Functions | Lines |'
+            echo '| --- | ---: | ---: | ---: | ---: |'
+            for suite in unit integration e2e; do
+              report="reports/coverage-$suite/coverage-summary.json"
+              if [ -f "$report" ]; then
+                jq -r --arg suite "$suite" '.total | [$suite, (.statements.pct|tostring)+"%", (.branches.pct|tostring)+"%", (.functions.pct|tostring)+"%", (.lines.pct|tostring)+"%"] | "| " + join(" | ") + " |"' "$report"
+              else
+                echo "| $suite | 未計測 | 未計測 | 未計測 | 未計測 |"
+              fi
+            done
+            echo
+            echo "[詳細レポート・テスト結果]($RUN_URL)"
+          } > coverage-comment.md
+          cat coverage-comment.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment on pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          comment_id=$(gh api --paginate "repos/$REPOSITORY/issues/$PR_NUMBER/comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- yukimiru-env-ribbon-coverage -->"))) | .id' | head -n 1)
+          if [ -n "$comment_id" ]; then
+            gh api --method PATCH "repos/$REPOSITORY/issues/comments/$comment_id" -F body=@coverage-comment.md >/dev/null
+          else
+            gh api --method POST "repos/$REPOSITORY/issues/$PR_NUMBER/comments" -F body=@coverage-comment.md >/dev/null
+          fi
