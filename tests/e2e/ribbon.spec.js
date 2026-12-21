@@ -13,6 +13,12 @@ test("installed extension renders a red production ribbon and allows clicks thro
   await expect(status).toBeVisible();
   await expect(status).toHaveCSS("background-color", "rgb(180, 35, 24)");
   await expect(host).toHaveCSS("position", "fixed");
+  await expect(host).toHaveCSS("width", "220px");
+  await expect(host).toHaveCSS("height", "220px");
+  await expect(status).toHaveCSS("width", "300px");
+  await expect(status).toHaveCSS("font-size", "18px");
+  await expect(status).toHaveCSS("padding-top", "9px");
+  await expect(status).toHaveCSS("padding-bottom", "9px");
   await expect(host).toHaveCSS("pointer-events", "none");
   await page.getByRole("button", { name: "設定" }).click();
   await expect(page.getByRole("button", { name: "開いた" })).toBeVisible();
