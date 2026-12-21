@@ -1,0 +1,31 @@
+{
+  "name": "yukimiru-env-ribbon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test:unit && npm run test:integration && npm run test:e2e",
+    "test:unit": "vitest run --coverage --project=unit --coverage.reportsDirectory=coverage/unit",
+    "test:integration": "vitest run --coverage --project=integration --coverage.reportsDirectory=coverage/integration",
+    "test:e2e": "npm run build && playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "1.66.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "esbuild": "0.28.2",
+    "eslint": "9.39.5",
+    "globals": "14.0.0",
+    "jsdom": "31.3.0",
+    "monocart-coverage-reports": "3.3.2",
+    "prettier": "3.10.3",
+    "vitest": "5.1.2"
+  }
+}
