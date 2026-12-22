@@ -5,7 +5,7 @@ const metrics = ["statements", "branches", "functions", "lines"];
 export default class ExtensionCoverageReporter {
   entries = [];
 
-  onTestEnd(test, result) {
+  onTestEnd(_test, result) {
     const attachment = result.attachments.find(
       ({ name }) => name === "extension-coverage",
     );

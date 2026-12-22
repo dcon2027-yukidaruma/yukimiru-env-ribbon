@@ -6,8 +6,7 @@ export { expect } from "@playwright/test";
 const extensionPath = resolve("dist");
 
 export const test = base.extend({
-  // Playwright requires destructured fixture parameters.
-  // eslint-disable-next-line no-empty-pattern
+  // biome-ignore lint/correctness/noEmptyPattern: Playwright requires destructured fixture parameters.
   context: async ({}, use) => {
     const context = await chromium.launchPersistentContext("", {
       channel: "chromium",
