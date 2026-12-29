@@ -22,7 +22,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "esbuild": "0.28.2",
     "jsdom": "31.3.0",
-    "monocart-coverage-reports": "3.3.2",
+    "monocart-coverage-reports": "3.3.3",
     "prettier": "3.10.3",
     "vitest": "5.1.2"
   }
